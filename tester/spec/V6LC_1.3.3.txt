@@ -1,0 +1,29 @@
+Test v6LC.1.3.3: Fragment Header M-Bit Set, Payload Length Invalid
+Purpose: Verify that a node takes the proper actions when it receives a fragment with the M-bit
+set (more fragments), but which has a Payload Length that is not a multiple of 8 bytes.
+Reference:
+ ● [IPv6-SPEC] – Section 4.5
+ ● [ICMPv6] – Section 3.4
+Test Setup: No Common Test Setup is performed. The Common Test Cleanup procedure is
+performed after each part.
+ Packet A
+ IPv6 Header
+ Payload Length: 21 bytes
+ Next Header: 44
+ Fragment Header
+ Next Header: 58
+ Fragment Offset: 0
+ More Fragments flag: 1
+ ICMPv6 Echo Request
+ Data Length: 5 bytes
+Procedure:
+ Step Action Expected Behavior
+ 1. TN1 transmits Packet A, an Echo The NUT must not transmit an Echo Reply
+ Request that has a Fragment header to TN1, as the fragment was discarded. The
+ with the M-bit set. The Payload NUT should transmit an ICMPv6 Parameter
+ Length is 21, which is not a multiple Problem message to TN1. The Code field
+ of 8 octets. should be 0 (erroneous header field
+ encountered). The Pointer field should be
+ 0x04 (offset of Payload Length field of the
+ IPv6 header).
+Possible Problems: None.

@@ -1,0 +1,11 @@
+# normas baixadas (334 MB): python3 tools/fetch_refs.py baixa de novo
+referencias/*
+!referencias/README.md
+!referencias/Ato_Anatel_7971_2023.md
+# testador de laboratório (aposentado; o módulo oficial é ~/ipv6-autobecr6/autobecc6)
+tester/.venv/
+tester/resultados/
+__pycache__/
+*.pyc
+# travas do LibreOffice
+.~lock.*#

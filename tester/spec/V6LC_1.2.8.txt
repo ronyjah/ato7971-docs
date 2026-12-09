@@ -1,0 +1,146 @@
+Test v6LC.1.2.8: Options Processing, Destination Options Header
+Purpose: Verify that a node properly processes both known and unknown options, and acts in
+accordance with the highest order two bits of the option.
+Reference:
+ ● [IPv6-SPEC] – Sections 4.2 and 4.6
+ ● [ICMPv6] – Sections 2.2, 2.4 and 3.4
+Test Setup: No Common Test Setup is performed. The Common Test Cleanup procedure is
+performed after each part.
+ Packet A Packet B
+ IPv6 Header IPv6 Header
+ Next Header: 60 Next Header: 60
+ Destination Options Header Destination Options Header
+ Next Header: 58 Next Header: 58
+ Header Ext. Length: 0 Header Ext. Length: 0
+ Option: Pad1 Option: PadN
+ Option: Pad1 Opt Data Len: 4
+ Option: Pad1
+ Option: Pad1
+ Option: Pad1
+ Option: Pad1
+ ICMPv6 Echo Request ICMPv6 Echo Request
+ Packet C Packet D
+ IPv6 Header IPv6 Header
+ Next Header: 60 Next Header: 60
+ Destination Options Header Destination Options Header
+ Next Header: 58 Next Header: 58
+ Header Ext. Length: 0 Header Ext. Length: 0
+ Option: 17 (unknown, msb: Option: 71 (unknown, msb:
+ 00b) 01b)
+ Opt Data Len: 4 Opt Data Len: 4
+ ICMPv6 Echo Request ICMPv6 Echo Request
+ Packet E Packet F
+ IPv6 Header IPv6 Header
+ Next Header: 60 Next Header: 60
+ Destination Options Header Destination Options Header
+ Next Header: 58 Next Header: 58
+ Header Ext. Length: 0 Header Ext. Length: 0
+ Option: 135 (unknown, msb: Option: 199 (unknown, msb:
+ 10b) 11b)
+ Opt Data Len: 4 Opt Data Len: 4
+ ICMPv6 Echo Request ICMPv6 Echo Request
+ Packet G Packet H
+ IPv6 Header IPv6 Header
+ Destination Address: All Destination Address: All
+ Nodes Link-local Multicast Nodes Link-local Multicast
+ Next Header: 60 Next Header: 60
+ Destination Options Header Destination Options Header
+ Next Header: 58 Next Header: 58
+ Header Ext. Length: 0 Header Ext. Length: 0
+ Option: 135 (unknown, msb: Option: 199 (unknown, msb:
+ 10b) 11b)
+ Opt Data Len: 4 Opt Data Len: 4
+ ICMPv6 Echo Request ICMPv6 Echo Request
+Procedure:
+Part A: Pad1 Option
+ Step Action Expected Behavior
+ 1. TN1 transmits Packet A to the NUT The NUT must send an Echo Reply to TN1.
+ an Echo Request that has a
+ Destination Options header with six
+ Pad1 Options.
+Part B: PadN Option
+ Step Action Expected Behavior
+ 2. TN1 transmits Packet B to the NUT, The NUT must send an Echo Reply to TN1.
+ an Echo Request that has a
+ Destination Options header with a
+ PadN Option with 4 bytes of Option
+ Data.
+Part C: Most Significant Bits 00b
+ Step Action Expected Behavior
+ 3. TN1 transmits Packet C to the NUT, The unknown option is skipped and the
+ an Echo Request that has a header is processed. The NUT must send an
+ Destination Options header with an Echo Reply to TN1.
+ unknown Option Type of 17.
+Part D: Most Significant Bits 01b
+ Step Action Expected Behavior
+ 4. TN1 transmits Packet D to the NUT, The NUT must not generate any packets sent
+ an Echo Request that has a to TN1. The Echo Request is discarded.
+ Destination Options header with an
+ unknown Option Type of 71.
+Part E: Most Significant Bits 10b, unicast destination
+ Step Action Expected Behavior
+ 5. TN1 transmits Packet E to the NUT, The NUT must send an ICMPv6 Parameter
+ an Echo Request that has a Problem message to TN1. The Code field
+ Destination Options header with an must be 2 (unrecognized IPv6 Option
+ unknown Option Type of 135. encountered). The Pointer field must be
+ 0x2A (offset of the option field of
+ Destination Options header). The NUT must
+ discard the Echo Request and not send a
+ Reply. The invoking Echo Request packet
+ included in the Error Message must not
+ exceed minimum IPv6 MTU.
+ ● The Source Address of the
+ Parameter Problem Message
+ must be the same as the
+ Destination Address in TN1’s
+ Echo Request Packet.
+ ● The Destination Address should
+ be the same as the Source
+ Address in TN1’s Echo Request
+ Packet.
+Part F: Most Significant Bits 11b, unicast destination
+ Step Action Expected Behavior
+ 6. TN1 transmits Packet F to the NUT, The NUT must send an ICMPv6 Parameter
+ an Echo Request that has a Problem message to TN1. The Code field
+ Destination Options header with an must be 2 (unrecognized IPv6 Option
+ unknown Option Type of 199. encountered). The Pointer field must be
+ 0x2A (offset of the option field of
+ Destination Options header). The NUT must
+ discard the Echo Request and not send a
+ Reply. The invoking Echo Request packet
+ included in the Error Message must not
+ exceed minimum IPv6 MTU.
+ ● The Source Address of the
+ Parameter Problem Message
+ must be the same as the
+ Destination Address in TN1’s
+ Echo Request Packet.
+ ● The Destination Address should
+ be the same as the Source
+ Address in TN1’s Echo Request
+ Packet.
+Part G: Most Significant Bits 10b, multicast destination
+ Step Action Expected Behavior
+ 7. TN1 transmits Packet G, an Echo The NUT must send an ICMPv6 Parameter
+ Request sent to a local multicast Problem message to TN1. The Code field
+ address that has a Destination must be 2 (unrecognized IPv6 Option
+ Options header with an unknown encountered). The Pointer field must be
+ Option Type of 135. 0x2A (offset of the option field of
+ Destination Options header). The NUT must
+ discard the Echo Request and not send a
+ Reply. The invoking Echo Request packet
+ included in the Error Message must not
+ exceed minimum IPv6 MTU.
+ The Destination Address of the Parameter
+ Problem Message should be the same as the
+ Source Address in TN1’s Echo Request
+ Packet.
+Part H: Most Significant Bits 11b, multicast destination
+ Step Action Expected Behavior
+ 8. TN1 transmits Packet H, an Echo The NUT must not generate any packets sent
+ Request sent to a local multicast to TN1. The Echo Request is discarded, as
+ address that has a Destination the destination address is multicast. The
+ Options header with an unknown NUT must not send an ICMPv6 Parameter
+ Option Type of 199. Problem message. The NUT must discard
+ the Echo Request and not send a Reply.
+Possible Problems: None.

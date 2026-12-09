@@ -1,0 +1,80 @@
+Test v6LC.1.3.1: Fragment Reassembly
+Purpose: Verify that a node properly processes an IPv6 packet as the intermediate node that
+contains a Routing header with an unrecognized Routing Type value.
+Reference:
+ ● [IPv6-SPEC] – Sections 4.5 and 5
+ ● [ICMPv6] – Section 3.3
+Test Setup: Common Setup 1.1 is performed at the beginning of each test part. The Common
+Test Cleanup procedure is performed after each part.
+ Fragment A.1 Fragment A.2 Fragment A.3
+ IPv6 Header IPv6 Header IPv6 Header
+ Next Header: 44 Next Header: 44 Next Header: 44
+ Source Address: [See below] Source Address: [See below] Source Address: [See below]
+ Destination Address: [See Destination Address: [See Destination Address: [See
+ below] below] below]
+ Fragment Header Fragment Header Fragment Header
+ Next Header: 58 Next Header: 58 Next Header: 58
+ Fragment Offset: 0 Fragment Offset: (4) 32 bytes Fragment Offset: (8) 64 bytes
+ More Fragments flag: 1 More Fragments flag: 1 More Fragments flag: 0
+ ID: [See below] ID: [See below] ID: [See below]
+ Fragment Data: 32 Bytes Fragment Data: 24 Bytes
+ ICMPv6 Echo Request
+Procedure:
+Part A: All Fragments are Valid
+ Step Action Expected Behavior
+ 1. TN1 transmits Fragments A.1, A.2, The NUT must transmit an Echo Reply to
+ and A.3 in order. All fragments have TN1 in response to the reassembled Echo
+ the same Source Address, Request.
+ Destination Address, and Fragment
+ ID..
+Part B: All Fragments are Valid, reverse order
+ Step Action Expected Behavior
+ 2. TN1 transmits Fragments A.3, A.2, The NUT must transmit an Echo Reply to
+ and A.1, in that order. All fragments TN1 in response to the reassembled Echo
+ have the same Source Address, Request.
+ Destination Address, and Fragment
+ ID.
+Part C: Fragment IDs Differ Between Fragments
+ Step Action Expected Behavior
+ 3. TN1 transmits Fragments A.1, A.2, The NUT must not transmit an Echo Reply
+ and A.3 in order. Fragments A.1 and to TN1, as the Echo Request could not be
+ A.3 have a Fragment ID of 2999. reassembled due to differences in the
+ Fragment A.2 has a Fragment ID of Fragment ID. The NUT should transmit an
+ 3000. The Source and Destination ICMPv6 Time Exceeded Message to TN1
+ Addresses for all fragments are the sixty seconds after reception of Fragment
+ same. A.1.
+Part D: Source Addresses Differ Between Fragments
+ Step Action Expected Behavior
+ 4. TN1 transmits Fragments A.1, A.2, The NUT must not transmit an Echo Reply
+ and A.3 in order. Fragments A.1 and to TN1, as the Echo Request could not be
+ A.3 have a Source Address of the reassembled due to differences in the Source
+ link-local address of TN1. Fragment Address. The NUT should transmit an
+ A.2 has a Source Address of a ICMPv6 Time Exceeded Message to TN1
+ different link-local address. The sixty seconds after reception of Fragment
+ Destination Addresses and Fragment A.1.
+ Ids for all fragments are the same.
+Part E: Destination Address Differ Between Fragments
+ Step Action Expected Behavior
+ 5. TN1 transmits Fragments A.1, A.2, The NUT must not transmit an Echo Reply
+ and A.3 in order. Fragments A.1 and to TN1, as the Echo Request could not be
+ A.3 have a Destination Address of reassembled due to differences in the
+ the link-local address of the NUT. Destination Address. The NUT should
+ Fragment A.2 has a Destination transmit an ICMPv6 Time Exceeded
+ Address of the global address of the Message to TN1 sixty seconds after
+ NUT. The Source Addresses and reception of Fragment A.1.
+ Fragment Ids for all fragments are
+ the same.
+Part F: Reassemble to 1500
+ Step Action Expected Behavior
+ 6. TN1 transmits an Echo Request to The NUT must respond to the Echo Request
+ the NUT. TN1 answers any Neighbor from TN1.
+ Solicitation with a Neighbor
+ Advertisement.
+ 7. TN1 transmits Fragments A.1, A.2, The NUT must respond to the Echo Request
+ and A.3 in order. All fragments have from TN1.
+ the same Source Address,
+ Destination Address, and Fragment
+ ID, however, the payloads of each
+ fragment are modified so that the
+ reassembled packet size is 1500.
+Possible Problems: None.

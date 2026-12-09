@@ -1,0 +1,35 @@
+Test v6LC.1.2.1: Next Header Zero
+Purpose: Verify that a node discards a packet that has a Next Header field of zero in a header
+other than an IPv6 header and generates an ICMPv6 Parameter Problem message to the source of
+the packet.
+Reference:
+ ● [IPv6-SPEC] – Section 4
+ ● [ICMPv6] – Section 3.4
+Test Setup: No Common Test Setup is performed. The Common Test Cleanup procedure is
+performed after each part.
+ Packet A
+ IPv6 Header
+ Next Header: 0
+ Hop-by-Hop Options Header
+ Next Header: 0
+ Header Ext. Length: 0
+ Option: PadN
+ Opt Data Len: 4
+ Hop-by-Hop Options Header
+ Next Header: 58
+ Header Ext. Length: 0
+ Option: PadN
+ Opt Data Len: 4
+ ICMPv6 Echo Request
+Procedure:
+ Step Action Expected Behavior
+ 1. TN1 transmits Packet A to the NUT, The NUT should send an ICMPv6 Parameter
+ which has a Hop-by-Hop Options Problem message to TN1. The ICMPv6
+ header with a Next Header field of Code field should be 1 (unrecognized Next
+ zero. Header type encountered). The ICMPv6
+ Pointer field should be 0x28 (offset of the
+ Next Header field of the Hop-by-Hop
+ Options header). The NUT should discard
+ the Echo Request and not send an Echo
+ Reply to TN1.
+Possible Problems: None.

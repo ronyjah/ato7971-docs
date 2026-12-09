@@ -1,0 +1,63 @@
+Test v6LC.1.2.3: Unrecognized Next Header in Extension Header – End Node
+Purpose: Verify that a node discards a packet with an unrecognized or unexpected next header
+in an extension header and transmits an ICMPv6 Parameter Problem message to the source of the
+packet.
+Reference:
+ ● [IPv6-SPEC] – Section 4
+ ● [ICMPv6] – Section 3.4
+Test Setup: No Common Test Setup is performed. The Common Test Cleanup procedure is
+performed after each part.
+ Packet A
+ IPv6 Header
+ Next Header: 60
+ Destination Options Header
+ Next Header: [See below]
+ Header Ext. Length: 0
+ Option: PadN
+ Opt Data Len: 4
+ Packet B
+ IPv6 Header
+ Next Header: 60
+ Destination Options Header
+ Next Header: 60
+ Header Ext. Length: 0
+ Option: PadN
+ Opt Data Len: 4
+ Fragment Header
+ Next Header: 58
+ Reserved: 0
+ Fragment Offset: 0x10E0
+ (First 8 bits = 135)
+ Res: 0x2
+ More Fragments flag: 0
+ ICMPv6 Echo Request
+Procedure:
+Part A: Unrecognized Next Header in Extension Header (Multiple Values)
+ Step Action Expected Behavior
+ 1. TN1 transmits Packet A, which has a The NUT should send an ICMPv6 Parameter
+ Destination Options header with a Problem message to TN1. The ICMPv6
+ Next Header field of 144 . Code field should be 1 (unrecognized Next
+ Header type encountered). The ICMPv6
+ Pointer field should be 0x28 (offset of the
+ Next Header field).
+ 2. TN1 transmits a valid Echo Request The NUT should send an Echo Reply in
+ to the NUT. response to the Echo Request sent by TN1.
+ 3. Repeat Steps 1 and 2 with all
+ unrecognized Next Header values
+ between 145 and 252 in Step 1.
+Part B: Unexpected Next Header in Extension Header
+ Step Action Expected Behavior
+ 4. TN1 transmits Packet B, which has a From the Next Header field in the
+ Destination Options header with a Destination Options header, the NUT
+ Next Header field of 60. The actual expects the Fragment header to be a
+ extension header that follows is a Destination Options header. Thus, the
+ Fragment header. The Fragment Fragment Offset would be interpreted as if it
+ Offset is 0x10E0 (so that the first 8 were an Option Type. The NUT should send
+ bits of this 13 bit field would be an ICMPv6 Parameter Problem message to
+ 135). The second reserved field is TN1. The Code field should be 2
+ 0x2 and the more bit is clear. (If (unrecognized IPv6 Option encountered).
+ processed as a Destination Options The Pointer field should be 0x32 (offset of
+ header, this would be processed as the Fragment Offset in the Fragment header).
+ Option Data Length equals 4.) The NUT should discard Packet B and
+ should not send an Echo Reply to TN1.
+Possible Problems: None.

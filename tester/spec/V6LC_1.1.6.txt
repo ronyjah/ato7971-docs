@@ -1,0 +1,27 @@
+Test v6LC.1.1.6: No Next Header after IPv6 Header
+Purpose: Verify proper behavior of a node when it encounters a Next Header value of 59 (no
+next header).
+Reference:
+ ● [IPv6-SPEC] – Section 4.7
+Test Setup: No Common Test Setup is performed. The Common Test Cleanup procedure is
+performed after each part.
+ Packet A
+ IPv6 Header
+ Next Header: 59
+ ICMPv6 Echo Request
+Procedure:
+Part A: NUT Receives No Next Header
+ Step Action Expected Behavior
+ 1. TN1 transmits Packet A to the NUT, The NUT must not send any packets in
+ which contains an IPv6 header with a response to Packet A.
+ Next Header of 59. Following the
+ IPv6 header is an ICMPv6 Echo
+ Request Header.
+Part B: RUT Forwards No Next Header – (Routers Only)
+ Step Action Expected Behavior
+ 2. TN1 transmits Packet A, an Echo The RUT must forward Packet A to TN2.
+ Request containing an IPv6 header The octets after the IPv6 header with a Next
+ with a Next Header of 59 to TN2’s Header field of 59 (the ICMPv6 Request
+ Global address with a first hop octets) must be unchanged
+ through the RUT.
+Possible Problems: None.

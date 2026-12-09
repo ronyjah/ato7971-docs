@@ -1,0 +1,33 @@
+Test v6LC.1.1.5: Payload Length
+Purpose: Verify that a node properly processes the Payload Length field of received packets.
+Reference:
+ ● [IPv6-SPEC] – Section 3
+Test Setup: No Common Test Setup is performed. The Common Test Cleanup procedure is
+performed after each part.
+ Packet A
+ IPv6 Header
+ Payload Length: [See
+ below]
+ Next Header: 58
+ ICMPv6 Echo Request
+Procedure:
+Part A: Payload Length Odd
+ Step Action Expected Behavior
+ 1. TN1 transmits Packet A to the NUT, The NUT must generate an Echo Reply,
+ an Echo Request that has an IPv6 indicating successful processing of the
+ header with a Payload Length of packet.
+ 0x33 (51).
+Part B: RUT forwards Payload Length Odd (Routers Only)
+ Step Action Expected Behavior
+ 2. TN1 transmits Packet A, an Echo The RUT must forward the Echo Request
+ Request with a destination to TN2 from TN1 to TN2.
+ and has an IPv6 header with a
+ Payload Length of 0x33 (51) with a
+ first hop through the RUT.
+Part C: Payload Length Even
+ Step Action Expected Behavior
+ 3. TN1 transmits Packet A to the NUT, The NUT must generate an Echo Reply,
+ an Echo Request that has an IPv6 indicating successful processing of the
+ header with a Payload Length of packet.
+ 0x32 (50).
+Possible Problems: None.

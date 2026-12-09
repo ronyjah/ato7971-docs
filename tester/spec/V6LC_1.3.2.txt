@@ -1,0 +1,88 @@
+Test v6LC.1.3.2: Reassembly Time Exceeded
+Purpose: Verify that a node takes the proper actions when the reassembly time has been
+exceeded for a packet.
+Reference:
+ ● [IPv6-SPEC] – Sections 4.5
+ ● [ICMPv6] – Section 2.2, 3.3, 2.4
+Test Setup: Common Setup 1.1 is performed at the beginning of each test part. The Common
+Test Cleanup procedure is performed after each part.
+ Fragment A.1 Fragment A.2 Fragment A.3
+ IPv6 Header IPv6 Header IPv6 Header
+ Next Header: 44 Next Header: 44 Next Header: 44
+ Source Address: Source Address: Source Address:
+ TN1’s Global Address TN1’s Global Address TN1’s Global Address
+ Destination Address: Destination Address: Destination Address:
+ NUT’s Global Address NUT’s Global Address NUT’s Global Address
+ Fragment Header Fragment Header Fragment Header
+ Next Header: 58 Next Header: 58 Next Header: 58
+ Fragment Offset: 0 Fragment Offset: (4) 32 bytes Fragment Offset: (8) 64 bytes
+ More Fragments flag: 1 More Fragments flag: 1 More Fragments flag: 0
+ Fragment Data: 32 Bytes Fragment Data: 24 Bytes
+ ICMPv6 Echo Request
+Procedure:
+Part A: Time Elapsed Between Fragments less than Sixty Seconds
+ Step Action Expected Behavior
+ 1. TN1 transmits Fragments A.1, A.2 Fragments A.2 and A.3 arrive just before the
+ and A.3 in order. There is a 55- NUT's reassembly timer expires for
+ second delay between the Fragment A.1. The NUT must transmit an
+ transmission of Fragment A.1 and Echo Reply to TN1 in response to the
+ Fragments A.2 and A.3. reassembled Echo Request.
+Part B: Time Exceeded Before Last Fragments Arrive
+ Step Action Expected Behavior
+ 2. TN1 transmits Fragments A.1, A.2 Fragments A.2 and A.3 arrive after the
+ and A.3 in order. There is a 65- NUT's reassembly timer expires for
+ second delay between the Fragment A.1. The NUT must not transmit
+ transmission of Fragment A.1 and an Echo Reply to TN1, as the Echo Request
+ Fragments A.2 and A.3. could not be reassembled in time. The NUT
+ should transmit an ICMPv6 Time Exceeded
+ Message to TN1 sixty seconds after
+ reception of Fragment A.1 with a code field
+ value of 1 (Fragment Reassembly Time
+ Exceeded). The Source Address of the
+ Packet must be the same as the Global
+ Destination Address of TN1’s Echo Request
+ packet. The Destination Address should be
+ the same as the Global Source Address of
+ TN1’s Echo Request packet. The invoking
+ Echo Request packet included in the Error
+ Message must not exceed minimum IPv6
+ MTU.
+Part C: Time Exceeded (Global), Only First Fragment Received
+ Step Action Expected Behavior
+ 3. TN1 transmits Fragment A.1. The NUT must not transmit an Echo Reply
+ to TN1, as the Echo Request was not
+ completed. The NUT should transmit an
+ ICMPv6 Time Exceeded Message to TN1
+ sixty seconds after reception of Fragment
+ A.1 with a code field value of 1 (Fragment
+ Reassembly Time Exceeded). The Source
+ Address of the Packet must be the same as
+ the Destination Address of TN1’s Echo
+ Request packet. The Destination Address
+ should be the same as the Source Address of
+ TN1’s Echo Request packet. The invoking
+ Echo Request packet included in the Error
+ Message must not exceed minimum IPv6
+ MTU.
+Part D: Time Exceeded (Link-local), Only First Fragment Received
+ Step Action Expected Behavior
+ 4. TN1 transmits Fragment A.1 with a The NUT must not transmit an Echo Reply
+ source address of TN1's Link-local to TN1, as the Echo Request was not
+ address and a destination address set completed. The NUT should transmit an
+ to the NUT's Link-local address. ICMPv6 Time Exceeded Message to TN1
+ sixty seconds after reception of Fragment
+ A.1 with a code field value of 1 (Fragment
+ Reassembly Time Exceeded). The Source
+ Address of the Packet must be the same as
+ the Destination Address of TN1’s Echo
+ Request packet. The Destination Address
+ should be the same as the Source Address of
+ TN1’s Echo Request packet. The invoking
+ Echo Request packet included in the Error
+ Message must not exceed minimum IPv6
+ MTU.
+Part E: Time Exceeded, Only Second Fragment Received
+ Step Action Expected Behavior
+ 5. TN1 transmits Fragment A.2. The NUT must not transmit an Echo Reply
+ or a Time Exceeded Message to TN1.
+Possible Problems: None.

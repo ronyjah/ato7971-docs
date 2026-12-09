@@ -1,0 +1,35 @@
+Test v6LC.1.2.2: No Next Header after Extension Header
+Purpose: Verify proper behavior of a node when it encounters a Next Header value of 59 (no
+next header).
+Reference:
+ ● [IPv6-SPEC] – Section 4.7
+Test Setup: No Common Test Setup is performed. The Common Test Cleanup procedure is
+performed after each part.
+ Packet A
+ IPv6 Header
+ Next Header: 60
+ Destination Options Header
+ Next Header: 59 (None)
+ Header Ext. Length: 0
+ Option: PadN
+ Opt Data Len: 4
+ ICMPv6 Echo Request
+Procedure:
+Part A: End Node
+ Step Action Expected Behavior
+ 1. TN1 transmits Packet A to the NUT, The NUT must not send any packets in
+ which contains a Destination Options response to Packet A.
+ header with a Next Header of 59.
+ Following the Destination Options
+ header is an ICMPv6 Echo Request
+ header.
+Part B: Intermediate Node (Routers Only)
+ Step Action Expected Behavior
+ 2. TN1 transmits Packet A to TN2 with The RUT should forward Packet A to TN2
+ a first hop through the RUT. Packet on Link A. The octets past the end of the
+ A contains a Destination Options header whose Next Header field contains 59
+ header with a Next Header of 59. must be unchanged.
+ Following the Destination Options
+ header is an ICMPv6 Echo Request
+ header.
+Possible Problems: None.

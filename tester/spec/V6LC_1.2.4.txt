@@ -1,0 +1,105 @@
+Test v6LC.1.2.4: Extension Header Processing Order
+Purpose: Verify that a node properly processes the headers of an IPv6 packet in the correct
+order.
+Reference:
+ ● [IPv6-SPEC] – Section 4, 4.1, 4.2, and 4.5
+ ● [ICMPv6] – Section 3.4
+Test Setup: No Common Test Setup is performed. The Common Test Cleanup procedure is
+performed after each part.
+ Packet A Packet B
+ IPv6 Header IPv6 Header
+ Next Header: 0 Next Header: 0
+ Payload Length: 37 Payload Length: 37
+ Hop-by-Hop Options Header Hop-by-Hop Options Header
+ Next Header: 60 Next Header: 60
+ Header Ext. Length: 0 Header Ext. Length: 0
+ Option: PadN Option: PadN
+ Opt Data Len: 4 Opt Data Len: 4
+ Destination Options Header Destination Options Header
+ Next Header: 44 Next Header: 44
+ Header Ext. Length: 0 Header Ext. Length: 0
+ Option: 135 (unknown, msb: Option: 17 (unknown, msb:
+ 10b) 00b)
+ Opt Data Len: 4 Opt Data Len: 4
+ Fragment Header Fragment Header
+ Next Header: 58 Next Header: 58
+ Fragment Offset: 0 Fragment Offset: 0
+ More Fragments flag: 1 More Fragments flag: 1
+ ICMPv6 Echo Request ICMPv6 Echo Request
+ Data Length: 5 Data Length: 5
+ Packet C Packet D
+ IPv6 Header IPv6 Header
+ Next Header: 0 Next Header: 0
+ Payload Length: 37 Payload Length: 37
+ Hop-by-Hop Options Header Hop-by-Hop Options Header
+ Next Header: 44 Next Header: 44
+ Header Ext. Length: 0 Header Ext. Length: 0
+ Option: PadN Option: PadN
+ Opt Data Len: 4 Opt Data Len: 4
+ Fragment Header Fragment Header
+ Next Header: 60 Next Header: 60
+ Fragment Offset: 0 Fragment Offset: 0
+ More Fragments flag: 1 More Fragments flag: 0
+ Destination Options Header Destination Options Header
+ Next Header: 58 Next Header: 58
+ Header Ext. Length: 0 Header Ext. Length: 0
+ Option: 135 (unknown, msb: Option: 135 (unknown, msb:
+ 10b) 10b)
+ Opt Data Len: 4 Opt Data Len: 4
+ ICMPv6 Echo Request ICMPv6 Echo Request
+ Data Length: 5 Data Length: 5
+Procedure:
+Part A: Destination Options Header precedes Fragment Header, Error from Destination
+Options Header
+ Step Action Expected Behavior
+ 1. TN1 transmits Packet A, an Echo The NUT must send an ICMPv6 Parameter
+ Request that has a Hop-by-Hop Problem message to TN1. The Code field
+ Options header, Destination Options must be 2 (unrecognized IPv6 Option
+ header, and Fragment header, in that encountered). The Pointer field must be
+ order. The Destination Options 0x32 (offset of the Option type field in the
+ header has an unknown Option Type Destination Options header). The NUT must
+ of 135. The IPv6 header has a discard the Echo Request from TN1.
+ Payload Length that is not a multiple
+ of 8 octets, and the Fragment header
+ has the M-bit set.
+Part B: Destination Options Header precedes Fragment Header, Error from Fragment Header
+ Step Action Expected Behavior
+ 2. TN1 transmits Packet B, an Echo The NUT should send an ICMPv6 Parameter
+ Request that has a Hop-by-Hop Problem message to TN1. The Code field
+ Options header, Destination Options should be 0 (erroneous header field
+ header, and Fragment header, in that encountered). The Pointer field should be
+ order. The Destination Options 0x04 (offset of the Payload Length field in
+ header has an unknown Option Type the IPv6 header). The NUT must discard the
+ of 17. The IPv6 header has a Echo Request from TN1.
+ Payload Length that is not a multiple
+ of 8 octets, and the Fragment header
+ has the M-bit set.
+Part C: Fragment Header precedes Destination Options Header, Error from Fragment Header
+ Step Action Expected Behavior
+ 3. TN1 transmits Packet C, an Echo NUT should send an ICMPv6 Parameter
+ Request that has a Hop-by-Hop Problem message to TN1. The Code field
+ Options header, Fragment header, should be 0 (erroneous header field
+ and Destination Options header, in encountered). The Pointer field should be
+ that order. The IPv6 header has a 0x04 (offset of the Payload Length field in
+ Payload Length that is not a multiple the IPv6 header). The NUT must discard the
+ of 8 octets, and the Fragment header Echo Request from TN1.
+ has the M-bit set. The Destination
+ Options header has an unknown
+ Option Type of 135.
+Part D: Fragment Header precedes Destination Options Header, Error from Destination
+Options Header
+ Step Action Expected Behavior
+ 4. TN1 transmits Packet D, an Echo The NUT must send an ICMPv6 Parameter
+ Request that has a Hop-by-Hop Problem message to TN1. The Code field
+ Options header, Fragment header, must be 2 (unrecognized IPv6 Option
+ and Destination Options header, in encountered). If the IPv6 Parameter
+ that order. The IPv6 header has a Problem message includes a Fragment
+ Payload Length that is not a multiple Header, the Pointer field must be 0x3A
+ of 8 octets, and the Fragment header (offset of the Option type field in the
+ does not have the M-bit set. The Destination Options header). If the IPv6
+ Destination Options header has an Parameter Problem message does not include
+ unknown Option Type of 135. a Fragment Header, the Pointer field must be
+ 0x32 (offset of the Option type field in the
+ Destination Options header). The NUT must
+ discard the Echo Request from TN1.
+Possible Problems: None.

@@ -1,0 +1,27 @@
+Test v6LC.1.1.4: Flow Label Non-Zero
+Purpose: Verify that a node properly processes the Flow Label field of received packets and
+generates a valid value in transmitted packets.
+Reference:
+ ● [IPv6-SPEC] – Section 6, Appendix A
+Test Setup: No Common Test Setup is performed. The Common Test Cleanup procedure is
+performed after each part.
+ Packet A
+ IPv6 Header
+ Flow Label: 214375
+ Next Header: 58
+ ICMPv6 Echo Request
+Procedure:
+Part A: NUT receives Non-Zero Flow Label
+ Step Action Expected Behavior
+ 1. TN1 transmits Packet A, an Echo The NUT must generate an Echo Reply. If
+ Request with a Flow Label of the NUT supports use of the Flow Label
+ 0x34567 to the NUT. field, the Flow Label in the Echo Reply may
+ be non-zero. Otherwise, the Flow Label
+ field must be zero.
+Part B: RUT forwards Non-Zero Flow Label (Routers Only)
+ Step Action Expected Behavior
+ 2. TN1 transmits Packet A, an Echo The RUT must forward the Echo Request
+ Request with a Flow Label 0x34567 from TN1 to TN2. If the RUT does not
+ to TN2’s Global address with a first support the use of the Flow Label field, it
+ hop through the RUT. must be unchanged in the forwarded packet.
+Possible Problems: None.

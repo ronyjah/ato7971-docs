@@ -1,0 +1,22 @@
+Test v6LC.1.1.2: Traffic Class Non-Zero – End Node
+Purpose: Verify that a node properly processes the Traffic Class field of received packets and
+generates a valid value in transmitted packets.
+Reference:
+ ● [IPv6-SPEC] – Section 7
+ ● [DS-FIELD] – Section 3
+ ● [ECN] – Section 5
+Test Setup: No Common Test Setup is performed. The Common Test Cleanup procedure is
+performed after each part.
+ Packet A
+ IPv6 Header
+ Traffic Class: 32
+ Next Header: 58
+ ICMPv6 Echo Request
+Procedure:
+ Step Action Expected Behavior
+ 1. TN1 transmits Packet A to the NUT, The NUT must generate an Echo Reply. If
+ an Echo Request with a Traffic Class the NUT supports a specific use of the
+ field of 32, which is non-zero. Traffic Class field, the Traffic Class in the
+ Echo Reply may be non-zero. Otherwise,
+ the Traffic Class field should be zero.
+Possible Problems: None.

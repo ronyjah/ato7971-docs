@@ -1,0 +1,75 @@
+Test v6LC.1.2.5: Option Processing Order
+Purpose: Verify that a node properly processes the options in a single header in the order of
+occurrence.
+Reference:
+ ● [IPv6-SPEC] – Section 4.2
+ ● [ICMPv6] – Section 3.4
+Test Setup: No Common Test Setup is performed. The Common Test Cleanup procedure is
+performed after each part.
+ Packet A Packet B
+ IPv6 Header IPv6 Header
+ Next Header: 60 Next Header: 60
+ Destination Options Header Destination Options Header
+ Next Header: 58 Next Header: 58
+ Header Ext. Length: 3 Header Ext. Length: 3
+ Option: 17 (unknown, msb: Option: 17 (unknown, msb:
+ 00b) 00b)
+ Opt Data Len: 4 Opt Data Len:: 4
+ Option: 71 (unknown, msb: Option: 135 (unknown, msb:
+ 01b) 10b)
+ Opt Data Len: 6 Opt Data Len: 6
+ Option: 135 (unknown, msb: Option: 199 (unknown, msb:
+ 10b) 11b)
+ Opt Data Len: 6 Opt Data Len: 6
+ Option: 199 (unknown, msb: Option: 71 (unknown, msb:
+ 11b) 01b)
+ Opt Data Len: 6 Opt Data Len: 6
+ ICMPv6 Echo Request ICMPv6 Echo Request
+ Packet C
+ IPv6 Header
+ Next Header: 60
+ Destination Options Header
+ Next Header: 58
+ Header Ext. Length: 3
+ Option: 17 (unknown, msb:
+ 00b)
+ Opt Data Len: 4
+ Option: 199 (unknown, msb:
+ 11b)
+ Opt Data Len: 6
+ Option: 71 (unknown, msb:
+ 01b)
+ Opt Data Len: 6
+ Option: 135 (unknown, msb:
+ 10b)
+ Opt Data Len: 6
+ ICMPv6 Echo Request
+Procedure:
+Part A: First Option has Most Significant Bits 00b, Next has Most Significant Bits 01b
+ Step Action Expected Behavior
+ 1. TN1 transmits Packet A to the NUT, The NUT must silently discard the ICMPv6
+ an Echo Request that has a Echo Request and not send any packets to
+ Destination Options header with four TN1.
+ unknown Options. The Option
+ Types are 17, 71, 135, and 199.
+Part B: First Option has Most Significant Bits 00b, Next has Most Significant Bits 10b
+ Step Action Expected Behavior
+ 2. TN1 transmits Packet B to the NUT, The NUT must send an ICMPv6 Parameter
+ an Echo Request that has a Problem message to TN1. The Code field
+ Destination Options header with four must be 2 (unrecognized IPv6 Option
+ unknown Options. The Option encountered). The Pointer field must be
+ Types are 17, 135, 199, and 71. 0x30 (offset of the Option Type field of the
+ second option). The NUT must discard the
+ Echo Request sent by TN1 and must not
+ send a Reply.
+Part C: First Option has Most Significant Bits 00b, Next has Most Significant Bits 11b
+ Step Action Expected Behavior
+ 3. TN1 transmits Packet C to the NUT’s The NUT must send an ICMPv6 Parameter
+ link-local address, an Echo Request Problem message to TN1. The Code field
+ that has a Destination Options header must be 2 (unrecognized IPv6 Option
+ with four unknown Options. The encountered). The Pointer field must be
+ Option Types are 17, 199, 71, and 0x30 (offset of the Option Type field of the
+ 135. second option). The NUT must discard the
+ Echo Request sent by TN1 and must not
+ send a Reply.
+Possible Problems: None.
