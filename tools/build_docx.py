@@ -26,7 +26,7 @@ def main():
         DST = os.path.splitext(SRC)[0] + ".docx"
     with tempfile.TemporaryDirectory() as tmp:
         raw = os.path.join(tmp, "raw.docx")
-        subprocess.run(["pandoc", SRC, "-f", "gfm", "--resource-path", DOCS, "-o", raw,
+        subprocess.run(["pandoc", SRC, "-f", "gfm", "--resource-path", os.path.dirname(SRC) + os.pathsep + DOCS, "-o", raw,
                         "--reference-doc", os.path.join(HERE, "reference.docx"),
                         "--shift-heading-level-by=-1", "--toc", "--toc-depth=2",
                         "-M", "lang=pt-BR", "-M", "toc-title=Sumário"], check=True)
